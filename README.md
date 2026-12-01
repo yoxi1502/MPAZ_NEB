@@ -49,6 +49,14 @@ La app es una herramienta de apoyo: **no diagnostica, no califica oficialmente y
 
 ### Microservicios propios (Spring Boot + JPA + H2)
 
+Cada microservicio está en **su propio repositorio**, con su historial de commits:
+
+| Microservicio | Repositorio | Puerto |
+|---|---|---|
+| `ms-actividades` | [yoxi1502/MPAZ_NEB-ms-actividades](https://github.com/yoxi1502/MPAZ_NEB-ms-actividades) | 8081 |
+| `ms-sesiones` | [yoxi1502/MPAZ_NEB-ms-sesiones](https://github.com/yoxi1502/MPAZ_NEB-ms-sesiones) | 8082 |
+| `ms-usuarios` | [yoxi1502/MPAZ_NEB-ms-usuarios](https://github.com/yoxi1502/MPAZ_NEB-ms-usuarios) | 8083 |
+
 **`ms-actividades` — puerto 8081**
 
 | Método | Endpoint | Uso en la app |
@@ -86,7 +94,7 @@ La app es una herramienta de apoyo: **no diagnostica, no califica oficialmente y
 Cada microservicio tiene la misma estructura por capas:
 
 ```
-backend/ms-*/src/main/java/com/mpazneb/<servicio>/
+src/main/java/com/mpazneb/<servicio>/      (en cada repositorio)
 ├── controller/   @RestController: recibe la petición y responde (sin lógica)
 ├── service/      @Service: reglas de negocio y transacciones
 ├── repository/   JpaRepository: acceso a la base de datos
@@ -97,7 +105,7 @@ backend/ms-*/src/main/java/com/mpazneb/<servicio>/
 └── config/       Datos iniciales y beans (BCrypt en ms-usuarios)
 ```
 
-La base de datos es **H2 en archivo** (`backend/ms-*/data/`): los datos no se pierden al apagar el servicio. Para ver las tablas: `http://localhost:808X/h2-console` con JDBC URL `jdbc:h2:file:./data/<nombre>`, usuario `sa` y sin contraseña.
+La base de datos es **H2 en archivo** (carpeta `data/` de cada microservicio): los datos no se pierden al apagar el servicio. Para ver las tablas: `http://localhost:808X/h2-console` con JDBC URL `jdbc:h2:file:./data/<nombre>`, usuario `sa` y sin contraseña.
 
 ### APIs externas
 
@@ -112,14 +120,17 @@ La base de datos es **H2 en archivo** (`backend/ms-*/data/`): los datos no se pi
 
 **Requisitos:** Android Studio reciente (incluye el JDK en `jbr`) y un emulador con **API 30 o superior**. No hay que instalar Java ni bases de datos aparte.
 
-1. Clonar el repositorio y abrirlo en Android Studio:
+1. Clonar la app y los 3 microservicios en la misma carpeta, y abrir `MPAZ_NEB` en Android Studio:
    ```bash
    git clone https://github.com/yoxi1502/MPAZ_NEB.git
+   git clone https://github.com/yoxi1502/MPAZ_NEB-ms-actividades.git
+   git clone https://github.com/yoxi1502/MPAZ_NEB-ms-sesiones.git
+   git clone https://github.com/yoxi1502/MPAZ_NEB-ms-usuarios.git
    ```
 2. **Encender los 3 microservicios**, cada uno en su propia terminal de Android Studio:
    ```powershell
    $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-   cd backend\ms-actividades      # luego ms-sesiones y ms-usuarios en las otras terminales
+   cd ..\MPAZ_NEB-ms-actividades      # luego MPAZ_NEB-ms-sesiones y MPAZ_NEB-ms-usuarios en las otras terminales
    .\gradlew.bat bootRun
    ```
    Está listo cuando aparece `Started Ms...Application`. La primera vez demora porque descarga dependencias. Para comprobarlo, abre `http://localhost:8081/api/actividades` en el navegador.
@@ -144,7 +155,7 @@ La base de datos es **H2 en archivo** (`backend/ms-*/data/`): los datos no se pi
 # Reporte: app\build\reports\jacoco\reporteCoberturaLogica\html\index.html
 
 # Cada microservicio: servicio (Mockito), controlador (MockMvc) e integración (H2 en memoria)
-cd backend\ms-actividades
+cd ..\MPAZ_NEB-ms-actividades
 .\gradlew.bat test
 ```
 
