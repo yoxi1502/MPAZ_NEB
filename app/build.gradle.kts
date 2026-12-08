@@ -3,6 +3,8 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // KSP genera el código de Room (DAO y base de datos) al compilar
+    alias(libs.plugins.ksp)
     jacoco
 }
 
@@ -89,8 +91,13 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.coroutines.android)
 
-    // Persistencia local
+    // Persistencia local:
+    // - DataStore: preferencias y sesión del usuario (clave-valor)
+    // - Room: historial de resultados del dispositivo (tabla SQLite con Entity y DAO)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
     // Consumo de API REST (Retrofit + conversor JSON Gson)
     implementation(libs.retrofit)
@@ -122,8 +129,8 @@ dependencies {
 /**
  * Reporte de cobertura SOLO de la lógica de la app: ViewModels, repositorios,
  * modelos, DTO/mapeos y validaciones. Se dejan fuera las pantallas Compose y lo que
- * necesita un dispositivo real (DataStore y la configuración de Retrofit), que se
- * prueban ejecutando la app en el emulador.
+ * necesita un dispositivo real (DataStore, la base de datos Room y la configuración de
+ * Retrofit), que se prueban ejecutando la app en el emulador.
  *
  * Ejecutar: ./gradlew reporteCoberturaLogica
  * Resultado: app/build/reports/jacoco/reporteCoberturaLogica/html/index.html

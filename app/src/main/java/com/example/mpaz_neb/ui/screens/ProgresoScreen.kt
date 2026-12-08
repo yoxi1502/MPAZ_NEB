@@ -126,10 +126,32 @@ fun ProgresoScreen(
                     TarjetaResultadoGuardado(titulo = "Lectura", resultado = estado.lectura)
                     TarjetaResultadoGuardado(titulo = "Matemática", resultado = estado.matematica)
                     Text(
-                        text = "Se muestra el último intento completado de cada actividad en este dispositivo.",
+                        text = "Se muestra el último intento completado de cada actividad en este dispositivo. " +
+                                "Intentos guardados en el dispositivo (Room): ${estado.intentosLocales}.",
                         style = MaterialTheme.typography.bodyMedium
                     )
+                    if (estado.intentosLocales > 0) {
+                        TextButton(onClick = progresoViewModel::pedirBorrarResultadosLocales) {
+                            Text("Borrar resultados de este dispositivo")
+                        }
+                    }
                 }
+            }
+
+            if (estado.confirmandoBorradoLocal) {
+                AlertDialog(
+                    onDismissRequest = progresoViewModel::cancelarBorrarResultadosLocales,
+                    title = { Text("¿Borrar resultados locales?") },
+                    text = {
+                        Text("Se borrarán los ${estado.intentosLocales} intento(s) guardados en este dispositivo. El historial del servidor no cambia.")
+                    },
+                    confirmButton = {
+                        TextButton(onClick = progresoViewModel::confirmarBorrarResultadosLocales) { Text("Borrar") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = progresoViewModel::cancelarBorrarResultadosLocales) { Text("Cancelar") }
+                    }
+                )
             }
 
             HorizontalDivider()
