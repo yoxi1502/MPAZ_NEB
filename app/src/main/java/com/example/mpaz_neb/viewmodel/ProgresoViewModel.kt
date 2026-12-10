@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Pantalla de resultados:
- * - Último resultado por módulo guardado en el dispositivo (DataStore).
+ * - Último resultado por módulo guardado en el dispositivo (Room), con opción de borrarlo.
  * - Historial de sesiones del servidor (GET), con edición de la observación (PATCH)
  *   y eliminación de sesiones finalizadas (DELETE).
  */
@@ -52,7 +52,12 @@ class ProgresoViewModel(
             try {
                 progresoRepository.progreso.collect { progreso ->
                     _uiState.update {
-                        it.copy(lectura = progreso.lectura, matematica = progreso.matematica, cargando = false)
+                        it.copy(
+                            lectura = progreso.lectura,
+                            matematica = progreso.matematica,
+                            intentosLocales = progreso.intentosLocales,
+                            cargando = false
+                        )
                     }
                 }
             } catch (cancelacion: CancellationException) {
@@ -176,6 +181,31 @@ class ProgresoViewModel(
                 _uiState.update {
                     it.copy(eliminandoId = null, mensaje = e.message ?: "No se pudo eliminar la sesión.")
                 }
+            }
+        }
+    }
+
+    // ---- Resultados locales (Room) ----
+
+    fun pedirBorrarResultadosLocales() {
+        _uiState.update { it.copy(confirmandoBorradoLocal = true) }
+    }
+
+    fun cancelarBorrarResultadosLocales() {
+        _uiState.update { it.copy(confirmandoBorradoLocal = false) }
+    }
+
+    /** DELETE en la tabla local; el historial del servidor no se toca. Room avisa el cambio solo. */
+    fun confirmarBorrarResultadosLocales() {
+        _uiState.update { it.copy(confirmandoBorradoLocal = false) }
+        viewModelScope.launch {
+            try {
+                val borrados = progresoRepository.borrarResultadosLocales()
+                _uiState.update { it.copy(mensaje = "Se borraron $borrados resultado(s) de este dispositivo.") }
+            } catch (cancelacion: CancellationException) {
+                throw cancelacion
+            } catch (e: Exception) {
+                _uiState.update { it.copy(mensaje = "No se pudieron borrar los resultados locales.") }
             }
         }
     }

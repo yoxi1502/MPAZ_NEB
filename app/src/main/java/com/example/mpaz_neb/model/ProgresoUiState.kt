@@ -7,9 +7,11 @@ data class ResultadoActividad(
 )
 
 data class ProgresoUiState(
-    // Último resultado de cada módulo en este dispositivo (DataStore)
+    // Último resultado de cada módulo en este dispositivo (Room)
     val lectura: ResultadoActividad? = null,
     val matematica: ResultadoActividad? = null,
+    val intentosLocales: Int = 0,
+    val confirmandoBorradoLocal: Boolean = false,
     val cargando: Boolean = true,
     val error: String? = null,
     // Historial de sesiones del servidor (ms-sesiones)
