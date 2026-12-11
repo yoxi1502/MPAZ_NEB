@@ -6,6 +6,13 @@
     <!-- Permiso necesario para hacer peticiones HTTP a la API REST y a los microservicios -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!--
+        Android 17 (API 37) bloquea por defecto el acceso a la red local para las apps con targetSdk 37.
+        Los microservicios corren en el computador (10.0.2.2 desde el emulador o la IP del PC en
+        un dispositivo real), así que la app declara y pide este permiso en tiempo de ejecución.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
     <!-- Necesario desde Android 11 para encontrar el motor de texto a voz del sistema -->
     <queries>
         <intent>
