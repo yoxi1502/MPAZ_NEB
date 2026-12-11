@@ -14,7 +14,7 @@ private val Context.usuarioDataStore by preferencesDataStore(name = "usuario_ses
 
 /**
  * Recuerda en DataStore el usuario que inició sesión (login persistente).
- * Solo guarda id, nombre, perfil y último acceso: nunca la contraseña.
+ * Solo guarda id, nombre, correo, perfil y último acceso: nunca la contraseña.
  */
 class UsuarioSesionStore(context: Context) {
 
@@ -29,7 +29,8 @@ class UsuarioSesionStore(context: Context) {
             id = id,
             alias = preferencias[ALIAS].orEmpty(),
             perfil = perfil,
-            ultimoAcceso = preferencias[ULTIMO_ACCESO] ?: 0L
+            ultimoAcceso = preferencias[ULTIMO_ACCESO] ?: 0L,
+            correo = preferencias[CORREO].orEmpty()
         )
     }
 
@@ -39,6 +40,7 @@ class UsuarioSesionStore(context: Context) {
             preferencias[ALIAS] = usuario.alias
             preferencias[PERFIL] = usuario.perfil.name
             preferencias[ULTIMO_ACCESO] = usuario.ultimoAcceso
+            preferencias[CORREO] = usuario.correo
         }
     }
 
@@ -52,5 +54,6 @@ class UsuarioSesionStore(context: Context) {
         val ALIAS = stringPreferencesKey("alias")
         val PERFIL = stringPreferencesKey("perfil")
         val ULTIMO_ACCESO = longPreferencesKey("ultimo_acceso")
+        val CORREO = stringPreferencesKey("correo")
     }
 }

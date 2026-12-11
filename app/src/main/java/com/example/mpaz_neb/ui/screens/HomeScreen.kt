@@ -318,7 +318,7 @@ private fun PerfilesInicio(
 
         BotonPerfilInicio(
             titulo = "Equipo pedagógico",
-            descripcion = "Docentes y asistentes",
+            descripcion = "Administración, docentes y asistentes",
             icono = Icons.Default.Groups,
             fondo = Color.White,
             colorTexto = VerdeLogro,

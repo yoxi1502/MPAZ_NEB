@@ -26,11 +26,12 @@ import com.example.mpaz_neb.ui.screens.ActividadFormScreen
 import com.example.mpaz_neb.ui.screens.CatalogoScreen
 import com.example.mpaz_neb.ui.screens.PostScreen
 import com.example.mpaz_neb.viewmodel.ActividadFormViewModel
-import com.example.mpaz_neb.model.PerfilUsuario
+import com.example.mpaz_neb.model.Permiso
 import com.example.mpaz_neb.model.UsuarioSesion
 import com.example.mpaz_neb.model.UsuarioSesionUiState
 import com.example.mpaz_neb.ui.screens.AssignActivityScreen
 import com.example.mpaz_neb.ui.screens.CamaraScreen
+import com.example.mpaz_neb.ui.screens.GestionCuentasScreen
 import com.example.mpaz_neb.ui.screens.HomeScreen
 import com.example.mpaz_neb.ui.screens.LecturaScreen
 import com.example.mpaz_neb.ui.screens.MatematicaScreen
@@ -88,10 +89,20 @@ fun AppNavigation(
             StudentCodeScreen(navController = navController)
         }
 
-        // ---- Rutas protegidas: solo equipo pedagógico con sesión iniciada ----
+        // ---- Rutas protegidas: cada una exige un permiso del rol (clase Rol) ----
+
+        composable(Screen.GestionCuentas.route) {
+            RutaProtegida(sesionUsuario, navController, Permiso.GESTIONAR_CUENTAS) { usuario ->
+                GestionCuentasScreen(
+                    navController = navController,
+                    usuario = usuario,
+                    onCerrarSesion = cerrarSesion
+                )
+            }
+        }
 
         composable(Screen.AssignActivity.route) {
-            RutaProtegida(sesionUsuario, navController) { usuario ->
+            RutaProtegida(sesionUsuario, navController, Permiso.ASIGNAR_ACTIVIDADES) { usuario ->
                 AssignActivityScreen(
                     navController = navController,
                     usuario = usuario,
@@ -101,39 +112,35 @@ fun AppNavigation(
         }
 
         composable(Screen.SesionEnCurso.route) {
-            RutaProtegida(sesionUsuario, navController) {
+            RutaProtegida(sesionUsuario, navController, Permiso.ASIGNAR_ACTIVIDADES) {
                 SesionEnCursoScreen(navController = navController)
             }
         }
 
         composable(Screen.Progreso.route) {
-            RutaProtegida(sesionUsuario, navController) {
+            RutaProtegida(sesionUsuario, navController, Permiso.VER_RESULTADOS) {
                 ProgresoScreen(navController = navController)
             }
         }
 
         // Recurso de la asistente: foto del trabajo como evidencia de la práctica
         composable(Screen.Camara.route) {
-            RutaProtegida(sesionUsuario, navController) {
+            RutaProtegida(sesionUsuario, navController, Permiso.USAR_CAMARA) {
                 CamaraScreen(navController = navController)
             }
         }
 
-        // Comunicados del equipo desde la API REST (cualquier perfil del equipo)
+        // Comunicados del equipo desde la API REST (todo el personal)
         composable(Screen.Comunicados.route) {
-            RutaProtegida(sesionUsuario, navController) {
+            RutaProtegida(sesionUsuario, navController, Permiso.VER_COMUNICADOS) {
                 PostScreen(navController = navController)
             }
         }
 
-        // ---- Solo perfil Docente / UTP ----
+        // ---- Solo el rol Docente / UTP gestiona el catálogo ----
 
         composable(Screen.Catalogo.route) {
-            RutaProtegida(
-                estado = sesionUsuario,
-                navController = navController,
-                perfilesPermitidos = setOf(PerfilUsuario.DOCENTE_UTP)
-            ) {
+            RutaProtegida(sesionUsuario, navController, Permiso.GESTIONAR_CATALOGO) {
                 CatalogoScreen(navController = navController)
             }
         }
@@ -148,11 +155,7 @@ fun AppNavigation(
                 }
             )
         ) {
-            RutaProtegida(
-                estado = sesionUsuario,
-                navController = navController,
-                perfilesPermitidos = setOf(PerfilUsuario.DOCENTE_UTP)
-            ) {
+            RutaProtegida(sesionUsuario, navController, Permiso.GESTIONAR_CATALOGO) {
                 ActividadFormScreen(navController = navController)
             }
         }
@@ -189,15 +192,17 @@ fun AppNavigation(
 }
 
 /**
- * Muestra el contenido solo si hay un usuario del equipo pedagógico con un perfil permitido.
- * Si no lo hay, redirige al login. Mientras la pantalla sale tras cerrar sesión,
- * se mantiene el último usuario para evitar una redirección extra.
+ * Muestra el contenido solo si hay una sesión iniciada y su rol tiene el [permiso].
+ * - Sin sesión: redirige al login.
+ * - Con sesión pero sin permiso: redirige a la pantalla de inicio de su rol.
+ * La decisión la toma el objeto Rol (polimorfismo): la navegación no pregunta qué perfil es.
+ * Mientras la pantalla sale tras cerrar sesión, se mantiene el último usuario.
  */
 @Composable
 private fun RutaProtegida(
     estado: UsuarioSesionUiState,
     navController: NavHostController,
-    perfilesPermitidos: Set<PerfilUsuario> = PerfilUsuario.entries.toSet(),
+    permiso: Permiso,
     contenido: @Composable (UsuarioSesion) -> Unit
 ) {
     val ultimoUsuario = remember { mutableStateOf<UsuarioSesion?>(null) }
@@ -213,9 +218,18 @@ private fun RutaProtegida(
             }
         }
 
-        usuario == null || usuario.perfil !in perfilesPermitidos -> {
+        usuario == null -> {
             LaunchedEffect(Unit) {
                 navController.navigate(Screen.TeacherLogin.route) {
+                    popUpTo(Screen.Home.route)
+                    launchSingleTop = true
+                }
+            }
+        }
+
+        !usuario.rol.puede(permiso) -> {
+            LaunchedEffect(Unit) {
+                navController.navigate(usuario.rol.rutaInicio) {
                     popUpTo(Screen.Home.route)
                     launchSingleTop = true
                 }
