@@ -71,12 +71,20 @@ fun AssignActivityScreen(
                     Text("Cerrar sesión")
                 }
 
-                TextButton(
-                    enabled = !estado.guardando,
-                    onClick = {
-                        navController.navigate(Screen.Progreso.route) { launchSingleTop = true }
-                    }
-                ) { Text("Resultados") }
+                Row {
+                    TextButton(
+                        enabled = !estado.guardando,
+                        onClick = {
+                            navController.navigate(Screen.Perfil.route) { launchSingleTop = true }
+                        }
+                    ) { Text("Mi perfil") }
+                    TextButton(
+                        enabled = !estado.guardando,
+                        onClick = {
+                            navController.navigate(Screen.Progreso.route) { launchSingleTop = true }
+                        }
+                    ) { Text("Resultados") }
+                }
             }
 
             EncabezadoUsuario(usuario)

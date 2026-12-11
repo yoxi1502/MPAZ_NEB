@@ -103,6 +103,7 @@ fun GestionCuentasScreen(
                                 Text("Cerrar sesión")
                             }
                             Row {
+                                TextButton(onClick = { navController.navigate(Screen.Perfil.route) }) { Text("Mi perfil") }
                                 TextButton(onClick = { navController.navigate(Screen.Progreso.route) }) { Text("Resultados") }
                             }
                         }
