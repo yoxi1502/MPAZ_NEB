@@ -17,7 +17,7 @@ import androidx.navigation.NavHostController
 import com.example.mpaz_neb.model.EstadoSesion
 import com.example.mpaz_neb.model.ModuloActividad
 import com.example.mpaz_neb.model.UsuarioSesion
-import com.example.mpaz_neb.model.PerfilUsuario
+import com.example.mpaz_neb.model.Permiso
 import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
@@ -95,7 +95,8 @@ fun AssignActivityScreen(
                 Text("Comunicados del equipo (API REST)")
             }
 
-            if (usuario.perfil == PerfilUsuario.DOCENTE_UTP) {
+            // El botón aparece según el permiso del rol, no según un perfil fijo
+            if (usuario.rol.puede(Permiso.GESTIONAR_CATALOGO)) {
                 FilledTonalButton(
                     onClick = {
                         navController.navigate(Screen.Catalogo.route) { launchSingleTop = true }

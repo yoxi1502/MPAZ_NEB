@@ -7,6 +7,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.mpaz_neb.data.local.UsuarioSesionStore
 import com.example.mpaz_neb.model.TeacherLoginUiState
+import com.example.mpaz_neb.model.UsuarioSesion
 import com.example.mpaz_neb.repository.UsuarioRepository
 import com.example.mpaz_neb.validacion.Validadores
 import kotlinx.coroutines.CancellationException
@@ -36,8 +37,11 @@ class TeacherLoginViewModel(
         }
     }
 
-    /** Valida cada campo y, si todo es correcto, envía el login al microservicio. */
-    fun ingresar(onExito: () -> Unit) {
+    /**
+     * Valida cada campo y, si todo es correcto, envía el login al microservicio.
+     * [onExito] recibe el usuario para que la pantalla navegue a la ruta de inicio de su rol.
+     */
+    fun ingresar(onExito: (UsuarioSesion) -> Unit) {
         val estado = _uiState.value
         if (estado.ingresando) return
 
@@ -59,9 +63,9 @@ class TeacherLoginViewModel(
 
         viewModelScope.launch {
             try {
-                repository.iniciarSesion(correo, estado.clave)
+                val usuario = repository.iniciarSesion(correo, estado.clave)
                 _uiState.update { it.copy(ingresando = false, clave = "") }
-                onExito()
+                onExito(usuario)
             } catch (cancelacion: CancellationException) {
                 throw cancelacion
             } catch (error: Exception) {

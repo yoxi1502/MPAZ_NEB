@@ -32,10 +32,11 @@ import com.example.mpaz_neb.model.PerfilUsuario
 import com.example.mpaz_neb.navigation.Screen
 import com.example.mpaz_neb.viewmodel.TeacherLoginViewModel
 
-/** Cuentas ficticias que ms-usuarios crea al encenderse por primera vez (solo para la demostración). */
+/** Cuentas ficticias que ms-usuarios crea al encenderse (una por perfil, solo para la demostración). */
 private val CUENTAS_DEMOSTRACION = listOf(
-    PerfilUsuario.ASISTENTE to "asistente@mpaz.cl / Asistente123",
-    PerfilUsuario.DOCENTE_UTP to "utp@mpaz.cl / Docente123"
+    PerfilUsuario.ADMINISTRADOR to "admin@mpaz.cl / Admin123",
+    PerfilUsuario.DOCENTE_UTP to "utp@mpaz.cl / Docente123",
+    PerfilUsuario.ASISTENTE to "asistente@mpaz.cl / Asistente123"
 )
 
 @Composable
@@ -50,8 +51,9 @@ fun TeacherLoginScreen(
 
     fun ingresar() {
         focusManager.clearFocus()
-        teacherLoginViewModel.ingresar {
-            navController.navigate(Screen.AssignActivity.route) {
+        // Cada rol tiene su propia pantalla de inicio (polimorfismo de la clase Rol)
+        teacherLoginViewModel.ingresar { usuario ->
+            navController.navigate(usuario.rol.rutaInicio) {
                 popUpTo(Screen.Home.route) { inclusive = false }
                 launchSingleTop = true
             }

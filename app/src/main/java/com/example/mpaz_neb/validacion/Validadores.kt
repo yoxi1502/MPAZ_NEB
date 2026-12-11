@@ -39,6 +39,51 @@ object Validadores {
         else -> null
     }
 
+    // ---- Cuentas: registro, recuperación y perfil ----
+
+    const val ALIAS_MIN = 3
+    const val ALIAS_MAX = 60
+    const val CLAVE_MAX = 60
+
+    private val REGEX_CODIGO_RECUPERACION = Regex("^\\d{6}$")
+
+    /** Nombre visible de la cuenta (sin datos personales reales como el RUT). */
+    fun validarAlias(alias: String): String? {
+        val limpio = alias.trim()
+        return when {
+            limpio.isBlank() -> "Escribe tu nombre."
+            limpio.length < ALIAS_MIN -> "El nombre debe tener al menos $ALIAS_MIN caracteres."
+            limpio.length > ALIAS_MAX -> "Máximo $ALIAS_MAX caracteres."
+            REGEX_RUT.containsMatchIn(limpio) -> "No incluyas RUT ni otros datos personales reales."
+            else -> null
+        }
+    }
+
+    /** Contraseña nueva: al menos 6 caracteres, con letras y números. */
+    fun validarClaveNueva(clave: String): String? = when {
+        clave.isBlank() -> "Escribe una contraseña."
+        clave.length < CLAVE_MIN -> "La contraseña debe tener al menos $CLAVE_MIN caracteres."
+        clave.length > CLAVE_MAX -> "Máximo $CLAVE_MAX caracteres."
+        clave.none { it.isLetter() } || clave.none { it.isDigit() } ->
+            "Usa letras y números en la contraseña."
+        else -> null
+    }
+
+    fun validarConfirmacion(clave: String, confirmacion: String): String? = when {
+        confirmacion.isBlank() -> "Repite la contraseña."
+        confirmacion != clave -> "Las contraseñas no coinciden."
+        else -> null
+    }
+
+    fun validarCodigoRecuperacion(codigo: String): String? {
+        val limpio = codigo.trim()
+        return when {
+            limpio.isBlank() -> "Escribe el código de 6 dígitos."
+            !REGEX_CODIGO_RECUPERACION.matches(limpio) -> "El código tiene 6 dígitos."
+            else -> null
+        }
+    }
+
     /** Normaliza lo que escribe el estudiante: mayúsculas, sin espacios y largo máximo. */
     fun normalizarCodigo(codigo: String): String =
         codigo.uppercase()
