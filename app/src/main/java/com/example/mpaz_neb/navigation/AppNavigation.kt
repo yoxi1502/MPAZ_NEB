@@ -32,6 +32,9 @@ import com.example.mpaz_neb.model.UsuarioSesionUiState
 import com.example.mpaz_neb.ui.screens.AssignActivityScreen
 import com.example.mpaz_neb.ui.screens.CamaraScreen
 import com.example.mpaz_neb.ui.screens.GestionCuentasScreen
+import com.example.mpaz_neb.ui.screens.PerfilScreen
+import com.example.mpaz_neb.ui.screens.RecuperarClaveScreen
+import com.example.mpaz_neb.ui.screens.RegistroScreen
 import com.example.mpaz_neb.ui.screens.HomeScreen
 import com.example.mpaz_neb.ui.screens.LecturaScreen
 import com.example.mpaz_neb.ui.screens.MatematicaScreen
@@ -89,6 +92,14 @@ fun AppNavigation(
             StudentCodeScreen(navController = navController)
         }
 
+        composable(Screen.Registro.route) {
+            RegistroScreen(navController = navController)
+        }
+
+        composable(Screen.RecuperarClave.route) {
+            RecuperarClaveScreen(navController = navController)
+        }
+
         // ---- Rutas protegidas: cada una exige un permiso del rol (clase Rol) ----
 
         composable(Screen.GestionCuentas.route) {
@@ -98,6 +109,12 @@ fun AppNavigation(
                     usuario = usuario,
                     onCerrarSesion = cerrarSesion
                 )
+            }
+        }
+
+        composable(Screen.Perfil.route) {
+            RutaProtegida(sesionUsuario, navController, Permiso.EDITAR_PERFIL) {
+                PerfilScreen(navController = navController)
             }
         }
 

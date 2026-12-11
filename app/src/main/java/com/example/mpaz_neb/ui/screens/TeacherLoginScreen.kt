@@ -210,6 +210,20 @@ fun TeacherLoginScreen(
                     }
                 }
 
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    TextButton(
+                        onClick = { navController.navigate(Screen.RecuperarClave.route) },
+                        enabled = !estado.ingresando
+                    ) { Text("¿Olvidaste tu contraseña?") }
+                    TextButton(
+                        onClick = { navController.navigate(Screen.Registro.route) },
+                        enabled = !estado.ingresando
+                    ) { Text("Crear cuenta") }
+                }
+
                 CuentasDePrueba()
             }
         }

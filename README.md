@@ -2,7 +2,7 @@
 
 Aplicación móvil Android de apoyo y nivelación en **Lectura** y **Matemática** para estudiantes de 1.º a 4.º básico de la Escuela Escritora Marcela Paz (San Bernardo). Es un MVP académico que usa **solo datos ficticios**.
 
-> Asignatura: Desarrollo de Aplicaciones Móviles (DSY1105) · Duoc UC · Evaluación Parcial 4
+> Asignatura: Desarrollo de Aplicaciones Móviles (DSY1105) · Duoc UC · Evaluación Final Transversal
 
 La app está hecha en **Kotlin con Jetpack Compose (MVVM)** y se conecta a **3 microservicios propios en Spring Boot** y a **2 APIs externas** (PokeAPI y JSONPlaceholder).
 
@@ -28,13 +28,22 @@ La app es una herramienta de apoyo: **no diagnostica, no califica oficialmente y
 
 ## 3. Funcionalidades
 
-| Perfil | Qué puede hacer |
+La app tiene **4 roles con privilegios distintos**, modelados con herencia y polimorfismo (`model/Rol.kt`: clase sellada `Rol` con las subclases `Administrador`, `DocenteUtp`, `Asistente` y `Estudiante`; cada una sobrescribe sus permisos, su pantalla de inicio y su descripción).
+
+| Rol | Qué puede hacer |
 |---|---|
+| **Administrador** | Gestión de cuentas: listar, crear, activar/desactivar (por ejemplo, las cuentas recién registradas) y eliminar. Ve resultados y comunicados |
 | **Docente / UTP** | Todo lo de la asistente + catálogo de actividades: filtrar, crear, editar, activar/desactivar y eliminar |
 | **Asistente de aula** | Asignar una actividad *Disponible* a un estudiante, generar el código, acompañar la sesión, registrar observaciones, ver y editar el historial |
 | **Estudiante** | Entrar solo con el código de su sesión, responder, recibir retroalimentación, escuchar textos en voz alta y recibir un Pokémon compañero |
 
-- **Login contra `ms-usuarios`**: la contraseña se verifica en el servidor con BCrypt. El usuario queda recordado en el dispositivo (DataStore) y las rutas del equipo pedagógico están protegidas por perfil.
+Cuentas de prueba (ficticias): `admin@mpaz.cl / Admin123`, `utp@mpaz.cl / Docente123`, `asistente@mpaz.cl / Asistente123`.
+
+- **Login contra `ms-usuarios`**: la contraseña se verifica en el servidor con BCrypt. El usuario queda recordado en el dispositivo (DataStore) y cada ruta exige un permiso del rol; sin permiso se vuelve a la pantalla de inicio del rol.
+- **Registro de usuarios**: formulario *Crear cuenta* con validación por campo. La cuenta nace como asistente **pendiente** y el Administrador la activa.
+- **Recuperación de contraseña**: el servidor genera un código de 6 dígitos (guardado cifrado, vence en 15 minutos, sirve una sola vez). Como la demo no tiene servidor de correo, la app muestra el código como un "correo simulado".
+- **Mi perfil**: cambiar el nombre visible y la contraseña (pide la contraseña actual).
+- **Persistencia local con Room**: cada intento terminado se guarda en la tabla `resultados_locales` (entidad `ResultadoLocalEntity`, DAO `ResultadoLocalDao`, base `MpazDatabase`). La pantalla de resultados muestra el último intento por módulo, cuántos hay guardados y permite borrarlos. **DataStore** guarda la sesión del usuario y las preferencias; **los microservicios** guardan los datos compartidos (persistencia externa).
 - **Catálogo CRUD contra `ms-actividades`**: listar (GET), crear (POST), editar (PUT), activar/desactivar (PATCH) y eliminar con confirmación (DELETE).
 - **Sesiones contra `ms-sesiones`**: el servidor genera el código `MPAZ-XXXXXX` y no permite dos sesiones abiertas para la misma asistente. El estudiante entra con el código y su resultado se envía al terminar. La asistente actualiza el estado en tiempo real, guarda la observación y finaliza la sesión.
 - **Límite de intentos por actividad**: la sesión guarda los intentos permitidos de la actividad asignada. El estudiante ve cuántos le quedan y, al usarlos todos, ya no puede practicar otra vez en esa sesión; `ms-sesiones` rechaza con 409 un intento de más.
@@ -86,10 +95,14 @@ Cada microservicio está en **su propio repositorio**, con su historial de commi
 | Método | Endpoint | Uso |
 |---|---|---|
 | POST | `/api/auth/login` | Login de la app (200 / 401 / 403) |
-| GET | `/api/usuarios` · `/api/usuarios/{id}` | Administración de cuentas (Postman o navegador) |
-| POST | `/api/usuarios` | Crear cuenta (clave cifrada con BCrypt) |
-| PUT | `/api/usuarios/{id}` | Editar alias, perfil, estado y clave |
-| DELETE | `/api/usuarios/{id}` | Eliminar cuenta |
+| POST | `/api/auth/registro` | Crear cuenta desde la app (201, pendiente de activación; 409 correo repetido) |
+| POST | `/api/auth/recuperar` | Generar el código para restablecer la contraseña |
+| POST | `/api/auth/restablecer` | Cambiar la contraseña con el código (409 si es inválido o venció) |
+| PUT | `/api/usuarios/{id}/perfil` | *Mi perfil*: nombre y contraseña (pide la actual) |
+| GET | `/api/usuarios` · `/api/usuarios/{id}` | *Gestión de cuentas* del Administrador |
+| POST | `/api/usuarios` | Crear cuenta con perfil (clave cifrada con BCrypt) |
+| PUT | `/api/usuarios/{id}` | Activar/desactivar y cambiar perfil |
+| DELETE | `/api/usuarios/{id}` | Eliminar cuenta (409 si es el último administrador activo) |
 
 Cada microservicio tiene la misma estructura por capas:
 
@@ -134,6 +147,8 @@ La base de datos es **H2 en archivo** (carpeta `data/` de cada microservicio): l
    .\gradlew.bat bootRun
    ```
    Está listo cuando aparece `Started Ms...Application`. La primera vez demora porque descarga dependencias. Para comprobarlo, abre `http://localhost:8081/api/actividades` en el navegador.
+
+   > **Si ya tenías `ms-usuarios` de la EP4:** borra una vez la carpeta `data/` de `ms-usuarios` antes de encenderlo. La columna `perfil` antigua no acepta el nuevo perfil `ADMINISTRADOR`; al encender, el servicio vuelve a crear las 3 cuentas de prueba.
 3. En Android Studio: **Sync Now** y luego **Run ▶** en el emulador. La app llega al computador con la IP `10.0.2.2`.
 4. **Celular físico (opcional):** agregar `mpaz.servidor.host=<IP del PC>` en `gradle.properties` y esa misma IP en `app/src/main/res/xml/network_security_config.xml`.
 
