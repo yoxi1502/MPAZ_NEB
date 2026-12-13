@@ -179,7 +179,7 @@ cd ..\MPAZ_NEB-ms-actividades
 
 ## 6. APK firmado y llave `.jks`
 
-- APK firmado: [`apk/MPAZ_NEB-v2.0-release.apk`](apk/)
+- APK firmado: [`apk/MPAZ_NEB-v3.0-release.apk`](apk/)
 - Llave: [`keystore/mpaz_neb_release.jks`](keystore/), alias `mpaz_neb`
 - Configuración: `app/build.gradle.kts` (`signingConfigs`) lee los datos de `keystore.properties` (plantilla en `keystore.properties.example`).
 
